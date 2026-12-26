@@ -1,1 +1,298 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сдам-Продам — текстовая база недвижимости</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f6f7f9;
+      color: #181a1f;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid #dcdfe6;
+      padding: 12px 16px;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .head-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 { margin: 0; font-size: 18px; }
+    .sub { color: #5c6470; font-size: 12px; margin-top: 2px; }
+    .cta-btn {
+      background: #047857;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      padding: 16px;
+    }
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #dcdfe6;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .panel h2 { margin: 0 0 8px; font-size: 14px; }
+    label { display: block; font-size: 12px; color: #5c6470; margin-top: 8px; }
+    input, select, button {
+      width: 100%;
+      margin-top: 3px;
+      padding: 6px 8px;
+      border: 1px solid #cfd5e0;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+    button.secondary {
+      background: #eef1f6;
+      color: #181a1f;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tab {
+      width: auto;
+      margin: 0;
+      padding: 5px 10px;
+      background: #e5e9f0;
+      color: #181a1f;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: #1d4ed8; color: #fff; }
+    .row-card {
+      background: #fff;
+      border: 1px solid #dcdfe6;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 600px) {
+      .row-card { grid-template-columns: 1fr; }
+    }
+    .tags { font-size: 11px; color: #1d4ed8; font-weight: 600; text-transform: uppercase; }
+    .addr { font-weight: 600; font-size: 15px; margin: 2px 0; }
+    .params { color: #4b5563; font-size: 13px; }
+    .params b { color: #111827; font-weight: 600; }
+    .right-col { text-align: right; }
+    @media (max-width: 600px) {
+      .right-col { text-align: left; }
+    }
+    .price { font-size: 16px; font-weight: 700; color: #111827; }
+    .phone { font-size: 13px; color: #047857; font-weight: 600; margin-top: 2px; }
+    dialog {
+      border: 1px solid #dcdfe6;
+      border-radius: 10px;
+      padding: 18px;
+      max-width: 420px;
+      width: 92%;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head-row">
+      <div>
+        <h1>Сдам-Продам — текстовая база недвижимости</h1>
+        <div class="sub">Без лишнего трафика • Размещение 10 ₽ • Еженедельное обновление</div>
+      </div>
+      <button type="button" class="cta-btn" id="openInfo">Подать объявление за 10 ₽</button>
+    </div>
+  </header>
+
+  <div class="wrap layout">
+    <aside>
+      <div class="panel">
+        <h2>Фильтр</h2>
+        <label>Подраздел
+          <select id="filterAction">
+            <option value="">Все</option>
+            <option value="продать">Продать</option>
+            <option value="снять">Снять</option>
+          </select>
+        </label>
+        <label>Район
+          <select id="filterDistrict">
+            <option value="">Все районы</option>
+          </select>
+        </label>
+        <label>Санузел
+          <select id="filterBath">
+            <option value="">Любой</option>
+            <option value="раздельный">Раздельный</option>
+            <option value="совмещенный">Совмещённый</option>
+          </select>
+        </label>
+        <label>Мин. площадь, м²
+          <input type="number" id="filterAreaMin" min="0" step="0.5" placeholder="12" />
+        </label>
+        <label>Мин. окон
+          <input type="number" id="filterWindowsMin" min="0" step="1" placeholder="1" />
+        </label>
+        <label>Мин. потолки, м
+          <input type="number" id="filterCeilingMin" min="0" step="0.05" placeholder="2.5" />
+        </label>
+        <button type="button" class="secondary" id="resetFilters">Сбросить</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="toolbar">
+        <div class="tabs" id="typeTabs">
+          <button type="button" class="tab active" data-type="">Все</button>
+          <button type="button" class="tab" data-type="комнаты">Комнаты</button>
+          <button type="button" class="tab" data-type="квартиры">Квартиры</button>
+          <button type="button" class="tab" data-type="дома">Дома</button>
+        </div>
+        <div style="min-width: 190px;">
+          <select id="sortBy">
+            <option value="new">Сначала новые</option>
+            <option value="priceAsc">Дешевле</option>
+            <option value="priceDesc">Дороже</option>
+            <option value="areaDesc">Больше площадь</option>
+            <option value="ceilingDesc">Выше потолки</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="countLabel" class="sub" style="margin-bottom: 8px;">Загрузка базы...</div>
+      <div id="listings"></div>
+    </main>
+  </div>
+
+  <dialog id="infoModal">
+    <h2 style="margin-top: 0;">Размещение объявления — 10 ₽</h2>
+    <p>Чтобы добавить объект в каталог при следующем обновлении, отправьте параметры объекта (раздел, продать/снять, район, адрес, площадь, окна, потолки, санузел, этаж, цену и телефон):</p>
+    <p><b>Контакт для приёма заявок:</b><br>Укажите ваш Telegram или телефон здесь</p>
+    <button type="button" class="secondary" id="closeInfo">Закрыть</button>
+  </dialog>
+
+  <script>
+    let currentType = "";
+    let listings = [];
+
+    function esc(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function fmtPrice(v, act) {
+      const f = new Intl.NumberFormat("ru-RU").format(Number(v) || 0) + " ₽";
+      return act === "снять" ? f + " / мес" : f;
+    }
+
+    function syncDistricts() {
+      const sel = document.getElementById("filterDistrict");
+      const prev = sel.value;
+      const list = [...new Set(listings.map(x => String(x.district || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "ru"));
+      sel.innerHTML = '<option value="">Все районы</option>' +
+        list.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+      if (list.includes(prev)) sel.value = prev;
+    }
+
+    function render() {
+      syncDistricts();
+      const action = document.getElementById("filterAction").value;
+      const district = document.getElementById("filterDistrict").value;
+      const bath = document.getElementById("filterBath").value;
+      const areaMin = parseFloat(document.getElementById("filterAreaMin").value) || 0;
+      const winMin = parseInt(document.getElementById("filterWindowsMin").value, 10) || 0;
+      const ceilMin = parseFloat(document.getElementById("filterCeilingMin").value) || 0;
+      const sortBy = document.getElementById("sortBy").value;
+
+      let res = listings.filter(x => {
+        if (currentType && x.type !== currentType) return false;
+        if (action && x.action !== action) return false;
+        if (district && x.district !== district) return false;
+        if (bath && x.bathroom !== bath) return false;
+        if (Number(x.area) < areaMin) return false;
+        if (Number(x.windows) < winMin) return false;
+        if (Number(x.ceiling) < ceilMin) return false;
+        return true;
+      });
+
+      if (sortBy === "priceAsc") res.sort((a, b) => a.price - b.price);
+      if (sortBy === "priceDesc") res.sort((a, b) => b.price - a.price);
+      if (sortBy === "areaDesc") res.sort((a, b) => b.area - a.area);
+      if (sortBy === "ceilingDesc") res.sort((a, b) => b.ceiling - a.ceiling);
+      if (sortBy === "new") res.sort((a, b) => b.id - a.id);
+
+      document.getElementById("countLabel").textContent = `Объектов: ${res.length}`;
+      const box = document.getElementById("listings");
+
+      if (!res.length) {
+        box.innerHTML = '<div class="panel">Ничего не найдено.</div>';
+        return;
+      }
+
+      box.innerHTML = res.map(x => `
+        <div class="row-card">
+          <div>
+            <div class="tags">${esc(x.type)} • ${esc(x.action)} • р-н ${esc(x.district)}</div>
+            <div class="addr">${esc(x.address)}</div>
+            <div class="params">
+              Площадь: <b>${esc(x.area)} м²</b> | 
+              Окон: <b>${esc(x.windows)}</b> | 
+              Потолки: <b>${esc(x.ceiling)} м</b> | 
+              Санузел: <b>${esc(x.bathroom)}</b> | 
+              Этаж: <b>${esc(x.floor)}</b>
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="price">${fmtPrice(x.price, x.action)}</div>
+            <div class="phone">${esc(x.phone)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    fetch("data.json?v=" + Date.now())
+      .then(r => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
